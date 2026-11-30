@@ -1,5 +1,5 @@
 // Service worker: tampilan bisa dibuka tanpa internet; data tetap butuh internet.
-const V = 'keuangan-v1';
+const V = 'keuangan-v2';
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

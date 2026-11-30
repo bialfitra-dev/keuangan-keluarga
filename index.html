@@ -2,54 +2,90 @@
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Keuangan Keluarga</title>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f6f5c">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#070a12">
+<script>try{document.documentElement.dataset.tema=localStorage.getItem("tema")||"biru"}catch(e){}</script>
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Keuangan">
 <script src="config.js"></script>
 <style>
-:root{--bg:#f4f6f8;--card:#fff;--tx:#1d2733;--mu:#6b7785;--pr:#1f6f5c;--in:#2e7d32;--out:#c62828;--bd:#e1e6eb}
-@media(prefers-color-scheme:dark){:root{--bg:#12171c;--card:#1b222a;--tx:#e8edf2;--mu:#93a0ad;--pr:#4fb59b;--in:#66bb6a;--out:#ef6c6c;--bd:#2a333d}}
-*{box-sizing:border-box}body{margin:0;font:15px/1.4 Arial,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:calc(70px + env(safe-area-inset-bottom))}
-header{background:var(--pr);color:#fff;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
-header b{font-size:17px}header button{background:none;border:1px solid #fff9;color:#fff;border-radius:6px;padding:4px 10px}
-main{max-width:720px;margin:0 auto;padding:12px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
-.row{display:flex;gap:10px}.row>*{flex:1}
-label{display:block;font-size:12px;color:var(--mu);margin:10px 0 3px}
-input,select,textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
-.btn{width:100%;margin-top:14px;padding:12px;border:0;border-radius:8px;background:var(--pr);color:#fff;font:bold 15px Arial}
+html{color-scheme:dark}
+:root,[data-tema="biru"]{--bg:#070a12;--bg2:#0c1322;--card:#101a30;--card2:#15213d;--tx:#e9eefc;--mu:#8b9ab9;--pr:#3b82f6;--pr2:#06b6d4;--onpr:#fff;--in:#34d399;--out:#fb7185;--warn:#fbbf24;--bd:#1e2b4a;--glow:rgba(59,130,246,.28)}
+[data-tema="emas"]{--bg:#0a0906;--bg2:#130f08;--card:#17130b;--card2:#1f190d;--tx:#f6f0e1;--mu:#a69d85;--pr:#f5b83d;--pr2:#e8872b;--onpr:#1b1300;--in:#4ade80;--out:#f87171;--warn:#fbbf24;--bd:#2d2514;--glow:rgba(245,184,61,.22)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:radial-gradient(800px 420px at 90% -5%,var(--glow),transparent 70%),var(--bg);background-attachment:fixed;color:var(--tx);padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));background:var(--bg);background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--bd)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--pr),var(--pr2));color:var(--onpr);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none;box-shadow:0 4px 14px var(--glow)}
+.brand b{display:block;font-size:15px;line-height:1.15}.brand small{display:block;color:var(--mu);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb{display:flex;gap:6px;flex:none}.hb button{width:34px;height:34px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:15px;cursor:pointer}
+main{max-width:720px;margin:0 auto;padding:14px}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--bd);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.hero{background:linear-gradient(135deg,var(--pr),var(--pr2));color:var(--onpr);border:0;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.14)}
+.hero .mu{color:inherit;opacity:.85}.hero .big{font-size:30px}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+label{display:block;font-size:12px;color:var(--mu);margin:12px 0 4px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg2);color:var(--tx);font:inherit}
+input:focus,select:focus{outline:0;border-color:var(--pr);box-shadow:0 0 0 3px var(--glow)}
+.btn{width:100%;margin-top:14px;padding:13px;border:0;border-radius:12px;background:linear-gradient(135deg,var(--pr),var(--pr2));color:var(--onpr);font-weight:700;font-size:15px;font-family:inherit;cursor:pointer;box-shadow:0 6px 18px var(--glow)}
 .btn:disabled{opacity:.6}
-.big{font-size:26px;font-weight:bold}.mu{color:var(--mu);font-size:12px}.in{color:var(--in)}.out{color:var(--out)}
-.item{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--bd)}
+.btn.sm{margin:0;padding:9px;font-size:13px;background:var(--card2);color:var(--tx);border:1px solid var(--bd);box-shadow:none}
+.big{font-size:26px;font-weight:800;letter-spacing:-.5px}.mu{color:var(--mu);font-size:12px}.in{color:var(--in)}.out{color:var(--out)}
+.item{display:flex;justify-content:space-between;gap:8px;padding:11px 0;border-bottom:1px solid var(--bd)}
 .item:last-child{border:0}.item .r{text-align:right;white-space:nowrap}
-.bar{height:8px;border-radius:4px;background:var(--pr);margin-top:3px}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;padding:14px 2px;border:0;background:none;color:var(--mu);font:bold 12px Arial}
-nav button.on{color:var(--pr);box-shadow:inset 0 3px var(--pr)}
-.x{background:none;border:0;color:var(--out);font-size:12px;padding:0}
-#toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#333;color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:9;max-width:90%}
-#login{max-width:360px;margin:12vh auto;padding:0 16px}
-.btn.sm{margin:0;padding:8px;font-size:13px;background:var(--bd);color:var(--tx)}canvas{max-width:100%}
+.bar{height:8px;border-radius:6px;background:linear-gradient(90deg,var(--pr),var(--pr2));margin-top:3px}
+.x{background:none;border:0;color:var(--out);font-size:12px;padding:0;cursor:pointer}
+canvas{max-width:100%}
+nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:696px;margin:0 auto;display:flex;gap:2px;padding:6px;background:var(--card);background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--bd);border-radius:22px;box-shadow:0 12px 32px rgba(0,0,0,.5);z-index:6}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;border:0;border-radius:16px;background:none;color:var(--mu);font-size:11px;font-weight:600;font-family:inherit;cursor:pointer}
+nav button.on{background:linear-gradient(135deg,var(--pr),var(--pr2));color:var(--onpr);box-shadow:0 4px 14px var(--glow)}
+nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--card2);color:var(--tx);border:1px solid var(--bd);padding:10px 16px;border-radius:12px;display:none;z-index:9;max-width:90%;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#login{max-width:400px;margin:0 auto;padding:6vh 16px 24px}
+.hbig{text-align:center;margin-bottom:18px}.hbig .logo{width:60px;height:60px;border-radius:18px;font-size:22px;margin:0 auto 12px}
+.seg{display:flex;background:var(--bg2);border:1px solid var(--bd);border-radius:14px;padding:4px;margin-bottom:6px}
+.seg button{flex:1;padding:10px;border:0;border-radius:11px;background:none;color:var(--mu);font-weight:700;font-family:inherit;cursor:pointer}
+.seg button.on{background:linear-gradient(135deg,var(--pr),var(--pr2));color:var(--onpr)}
+.note{font-size:11px;color:var(--mu);margin-top:12px;line-height:1.5}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head><body>
-<div id="login"><div class="card"><h2 style="margin-top:0">Keuangan Keluarga</h2>
+<div id="login">
+<div class="hbig"><div class="logo">Rp</div><h2 style="margin:0">Keuangan Keluarga</h2><div class="mu">Catat, pantau, dan rencanakan keuangan keluarga</div></div>
+<div class="card">
+<div class="seg"><button id="t-in" class="on" onclick="tabAuth('in')">Masuk</button><button id="t-up" onclick="tabAuth('up')">Daftar</button></div>
+<div id="api-box" style="display:none"><label>Alamat server (URL Apps Script berakhiran /exec)</label><input id="api" placeholder="https://script.google.com/macros/s/…/exec" onchange="API=this.value.trim();ping()"></div>
+<div id="f-in">
 <label>Username</label><input id="u" autocomplete="username" autocapitalize="none">
 <label>PIN / Password</label><input id="p" type="password" autocomplete="current-password">
 <label style="display:flex;gap:8px;align-items:center"><input id="rm" type="checkbox" style="width:auto" checked> Ingat saya di perangkat ini</label>
-<div id="api-box" style="display:none"><label>Alamat server (URL Apps Script berakhiran /exec)</label><input id="api" placeholder="https://script.google.com/macros/s/…/exec" onchange="API=this.value.trim();ping()"></div>
 <button class="btn" id="bl" onclick="doLogin()">Masuk</button>
-<div id="le" style="color:var(--out);margin-top:10px;font-size:13px;word-break:break-word"></div><div id="sv" class="mu" style="margin-top:12px;word-break:break-word"></div></div></div>
+</div>
+<div id="f-up" style="display:none">
+<label>Nama Anda</label><input id="rg-nama" maxlength="40" autocomplete="name">
+<label>Username (huruf kecil / angka)</label><input id="rg-user" maxlength="30" autocapitalize="none" autocomplete="username">
+<div class="row"><div><label>PIN / password (min. 6)</label><input id="rg-pin" type="password" autocomplete="new-password"></div><div><label>Ulangi</label><input id="rg-pin2" type="password" autocomplete="new-password"></div></div>
+<label>Anda ingin…</label><select id="rg-mode" onchange="modeDaftar()"><option value="baru">Membuat keluarga baru</option><option value="gabung">Bergabung ke keluarga yang ada</option></select>
+<div id="r-baru"><label>Nama keluarga</label><input id="rg-kel" maxlength="40" placeholder="mis. Keluarga Budi"></div>
+<div id="r-gabung" style="display:none"><label>Kode keluarga (minta ke admin keluarga)</label><input id="rg-kode" maxlength="6" autocapitalize="characters" placeholder="mis. K7M2QX" style="letter-spacing:2px"></div>
+<div id="rg-kd-box" style="display:none"><label>Kode pendaftaran</label><input id="rg-kd"></div>
+<button class="btn" id="rb" onclick="doDaftar()">Daftar &amp; masuk</button>
+<div class="note">Tanpa verifikasi email. Data Anda tersimpan di Google Sheet milik pengelola aplikasi ini dan hanya terbuka lewat login keluarga Anda; secara teknis pengelola dapat mengaksesnya. Catat PIN Anda: reset hanya bisa lewat admin keluarga atau pengelola.</div>
+</div>
+<div id="le" style="color:var(--out);margin-top:10px;font-size:13px;word-break:break-word"></div><div id="sv" class="mu" style="margin-top:12px;word-break:break-word"></div>
+</div></div>
 <div id="app" style="display:none">
-<header><b>💰 Keuangan Keluarga</b><span><span id="who" class="mu" style="color:#fff"></span> <button id="inst" style="display:none" onclick="pasang()">⬇ Pasang</button> <button onclick="load()">↻</button> <button onclick="logout()">Keluar</button></span></header>
+<header><div class="brand"><div class="logo">Rp</div><div style="min-width:0"><b id="who">…</b><small id="fam"></small></div></div>
+<div class="hb"><button id="inst" style="display:none" onclick="pasang()" title="Pasang aplikasi">⬇</button><button onclick="ganti()" title="Ganti tema">🎨</button><button onclick="load()" title="Muat ulang">↻</button><button onclick="logout()" title="Keluar">🚪</button></div></header>
 <main id="v"></main>
-<nav><button data-t="dash" onclick="go('dash')">Dashboard</button><button data-t="add" onclick="go('add')">＋ Tambah</button><button data-t="hist" onclick="go('hist')">Riwayat</button><button data-t="rep" onclick="go('rep')">Laporan</button><button data-t="more" onclick="go('more')">Lainnya</button></nav></div>
+<nav><button data-t="dash" onclick="go('dash')"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Beranda</button><button data-t="add" onclick="go('add')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Tambah</button><button data-t="hist" onclick="go('hist')"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Riwayat</button><button data-t="rep" onclick="go('rep')"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Laporan</button><button data-t="more" onclick="go('more')"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Lainnya</button></nav></div>
 <div id="toast"></div>
 <script>
-let T=null,D=null,tab='dash',E=null,TE=null,CH=[],SUB=['bud','dom','tgt','set'];const PAL=['#1f6f5c','#e0a030','#d9534f','#4a7fc1','#8e5bb5','#3fa7a3','#c46a8e','#7a8b3c','#b5651d','#5f6b7a','#2e9e5b','#a04040'];
+let T=null,D=null,tab='dash',E=null,TE=null,CH=[],SUB=['bud','dom','tgt','set'];const PALS={biru:['#3b82f6','#22d3ee','#818cf8','#38bdf8','#6366f1','#14b8a6','#a78bfa','#60a5fa','#2dd4bf','#94a3b8','#0ea5e9','#c084fc'],emas:['#f5b83d','#e8872b','#fbbf24','#d4a017','#ef8354','#c9a227','#e9c46a','#f4a261','#e76f51','#a69d85','#b08968','#fcd34d']};let PAL=PALS.biru;
+const cv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const $=s=>document.querySelector(s);
 const rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -75,7 +111,7 @@ async function doLogin(){
  catch(e){toast(e.message);$('#le').textContent=e.message}b.disabled=false}
 function logout(){T=null;D=null;store('tok',null);$('#app').style.display='none';$('#login').style.display='block'}
 async function load(){
- try{D=await run('data');$('#login').style.display='none';$('#app').style.display='block';$('#who').textContent=D.user.nama;render()}
+ try{D=await run('data');$('#login').style.display='none';$('#app').style.display='block';$('#who').textContent=D.user.nama;$('#fam').textContent=D.user.keluarga;render()}
  catch(e){toast(e.message)}}
 function go(t){E=null;TE=null;tab=t;render()}
 function render(){
@@ -88,9 +124,9 @@ function dash(){
  const top=Object.entries(g).sort((a,b)=>b[1]-a[1]).slice(0,5),mx=top.length?top[0][1]:1;
  const dw=D.dompet.map(d=>esc(d.nama)+': '+rp(saldoD(d.nama))).join(' · ');
  const last=D.transaksi.slice().sort((a,b)=>b.tgl.localeCompare(a.tgl)).slice(0,5);
- $('#v').innerHTML=budWarn()+`<div class="card"><div class="mu">Total saldo</div><div class="big">${rp(saldo)}</div><div class="mu">${dw}</div></div>
- <div class="row"><div class="card"><div class="mu">Pemasukan bulan ini</div><b class="in">${rp(sum(m,'masuk'))}</b></div>
- <div class="card"><div class="mu">Pengeluaran bulan ini</div><b class="out">${rp(sum(m,'keluar'))}</b></div></div>
+ $('#v').innerHTML=`<div class="card hero"><div class="mu">Halo, ${esc(D.user.nama)} 👋</div><div class="mu" style="margin-top:12px">Total saldo</div><div class="big">${rp(saldo)}</div><div class="mu" style="margin-top:6px">${dw}</div></div>`+budWarn()+`
+ <div class="row"><div class="card"><div class="mu">↗ Pemasukan bulan ini</div><b class="in" style="font-size:18px">${rp(sum(m,'masuk'))}</b></div>
+ <div class="card"><div class="mu">↘ Pengeluaran bulan ini</div><b class="out" style="font-size:18px">${rp(sum(m,'keluar'))}</b></div></div>
  <div class="card"><b>Pengeluaran terbesar bulan ini</b>${top.map(([k,v])=>`<div style="margin-top:10px"><div class="item" style="padding:0;border:0"><span>${esc(k)}</span><span>${rp(v)}</span></div><div class="bar" style="width:${v/mx*100}%"></div></div>`).join('')||'<div class="mu">Belum ada data.</div>'}</div>
  <div class="card"><b>Transaksi terakhir</b>${last.map(row).join('')||'<div class="mu">Belum ada transaksi.</div>'}</div>`}
 function row(t,del){return `<div class="item"><div><div>${esc(t.kat)}${t.sub?' · '+esc(t.sub):''}</div><div class="mu">${esc(t.tgl)} · ${esc(t.dompet)} · ${esc(t.oleh)}${t.cat?' · '+esc(t.cat):''}</div></div>
@@ -154,7 +190,7 @@ function rl(){
  const a=rangeData(),mi=sum(a,'masuk'),ke=sum(a,'keluar');
  $('#rs').innerHTML=`<div class="row"><div class="card"><div class="mu">Pemasukan</div><b class="in">${rp(mi)}</b></div><div class="card"><div class="mu">Pengeluaran</div><b class="out">${rp(ke)}</b></div><div class="card"><div class="mu">Selisih</div><b>${rp(mi-ke)}</b></div></div>`;
  CH.forEach(c=>c.destroy());CH=[];
- Chart.defaults.color=getComputedStyle(document.body).getPropertyValue('--mu').trim()||'#666';
+ Chart.defaults.color=cv('--mu')||'#888';Chart.defaults.borderColor='rgba(139,154,185,.15)';
  const fmt=v=>v.toLocaleString('id-ID');
  const g={};a.filter(t=>t.jenis==='keluar').forEach(t=>g[t.kat]=(g[t.kat]||0)+t.nom);
  const ks=Object.keys(g).sort((x,y)=>g[y]-g[x]);
@@ -162,13 +198,13 @@ function rl(){
   options:{plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>c.label+': '+rp(c.parsed)}}}}}));
  const mo={};a.forEach(t=>{const k=t.tgl.slice(0,7);mo[k]=mo[k]||{masuk:0,keluar:0};mo[k][t.jenis]+=t.nom});
  const ms=Object.keys(mo).sort();
- CH.push(new Chart($('#c2'),{type:'bar',data:{labels:ms,datasets:[{label:'Pemasukan',data:ms.map(k=>mo[k].masuk),backgroundColor:'#2e9e5b'},{label:'Pengeluaran',data:ms.map(k=>mo[k].keluar),backgroundColor:'#d9534f'}]},
+ CH.push(new Chart($('#c2'),{type:'bar',data:{labels:ms,datasets:[{label:'Pemasukan',data:ms.map(k=>mo[k].masuk),backgroundColor:cv('--in'),borderRadius:6},{label:'Pengeluaran',data:ms.map(k=>mo[k].keluar),backgroundColor:cv('--out'),borderRadius:6}]},
   options:{scales:{y:{ticks:{callback:fmt}}}}}));
  const r1=$('#r1').value;
  let s=D.dompet.reduce((x,d)=>x+d.awal,0)+D.transaksi.filter(t=>t.tgl<r1).reduce((x,t)=>x+dlt(t),0);
  const days={};a.forEach(t=>{s+=t.jenis==='masuk'?t.nom:-t.nom;days[t.tgl]=s});
  const ds=Object.keys(days);
- CH.push(new Chart($('#c3'),{type:'line',data:{labels:ds,datasets:[{label:'Saldo',data:ds.map(k=>days[k]),borderColor:'#1f6f5c',backgroundColor:'#1f6f5c',tension:.2}]},
+ CH.push(new Chart($('#c3'),{type:'line',data:{labels:ds,datasets:[{label:'Saldo',data:ds.map(k=>days[k]),borderColor:cv('--pr'),backgroundColor:cv('--pr'),tension:.2}]},
   options:{plugins:{legend:{display:false}},scales:{y:{ticks:{callback:fmt}}}}}))}
 function dl(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 function exCsv(){
@@ -186,9 +222,9 @@ function exPdf(){
  d.setFontSize(14);d.text('Laporan Keuangan Keluarga',14,16);d.setFontSize(10);
  d.text('Periode: '+$('#r1').value+' s/d '+$('#r2').value,14,23);
  d.text('Pemasukan: '+rp(mi)+'   Pengeluaran: '+rp(ke)+'   Selisih: '+rp(mi-ke),14,29);
- d.autoTable({startY:34,head:[['Kategori','Jenis','Total']],body:sumRows(a).map(r=>[r[0],r[1],rp(r[2])]),styles:{fontSize:8},headStyles:{fillColor:[31,111,92]}});
+ d.autoTable({startY:34,head:[['Kategori','Jenis','Total']],body:sumRows(a).map(r=>[r[0],r[1],rp(r[2])]),styles:{fontSize:8},headStyles:{fillColor:[37,99,235]}});
  d.autoTable({startY:d.lastAutoTable.finalY+8,head:[['Tanggal','Jenis','Kategori','Dompet','Nominal','Catatan','Oleh']],
-  body:a.map(t=>[t.tgl,t.jenis,t.kat+(t.sub?' / '+t.sub:''),t.dompet,rp(t.nom),t.cat,t.oleh]),styles:{fontSize:8},headStyles:{fillColor:[31,111,92]}});
+  body:a.map(t=>[t.tgl,t.jenis,t.kat+(t.sub?' / '+t.sub:''),t.dompet,rp(t.nom),t.cat,t.oleh]),styles:{fontSize:8},headStyles:{fillColor:[37,99,235]}});
  d.save(fn('pdf'))}
 // ===== TAHAP 3 =====
 const dlt=t=>t.jenis==='masuk'||t.jenis==='transfer_masuk'?t.nom:(t.jenis==='keluar'||t.jenis==='transfer_keluar'?-t.nom:0);
@@ -242,7 +278,7 @@ async function tDel(i){if(!confirm('Hapus target ini?'))return;if(await aksi('ta
 async function tSave(){if(await aksi('target_simpan',{id:TE?TE.id:'',nama:$('#tn1').value,target:num($('#tn2').value),tgl:$('#tn3').value},'Target tersimpan ✓')){TE=null;tgt()}}
 // --- Pengaturan ---
 async function pengaturan(){
- let h=back+`<div class="card"><b>Ganti PIN / password saya</b><label>PIN lama</label><input id="p0" type="password" autocomplete="current-password"><label>PIN baru (min. 6 karakter)</label><input id="p1" type="password" autocomplete="new-password"><label>Ulangi PIN baru</label><input id="p2" type="password" autocomplete="new-password"><button class="btn" onclick="gantiPin()">Simpan PIN</button></div>`;
+ let h=back+temaCard()+keluargaCard()+`<div class="card"><b>Ganti PIN / password saya</b><label>PIN lama</label><input id="p0" type="password" autocomplete="current-password"><label>PIN baru (min. 6 karakter)</label><input id="p1" type="password" autocomplete="new-password"><label>Ulangi PIN baru</label><input id="p2" type="password" autocomplete="new-password"><button class="btn" onclick="gantiPin()">Simpan PIN</button></div>`;
  if(D.user.peran!=='admin'){$('#v').innerHTML=h+'<div class="mu">Pengaturan kategori, dompet, dan akun hanya untuk admin.</div>';return}
  $('#v').innerHTML=h;
  let ak=[];try{ak=await run('akun_list')}catch(e){toast(e.message)}
@@ -267,17 +303,48 @@ async function domAdd(){if(await aksi('dompet_simpan',{nama:$('#dn').value,awal:
 function akPilih(el){$('#au').value=el.dataset.u;$('#an').value=el.dataset.n;$('#ar').value=el.dataset.p;$('#as').value=el.dataset.s;$('#ap').value='';$('#au').scrollIntoView({block:'center'})}
 async function akSave(){
  try{await run('akun_simpan',{username:$('#au').value,nama:$('#an').value,pin:$('#ap').value,peran:$('#ar').value,status:$('#as').value});toast('Akun disimpan ✓');pengaturan()}catch(e){toast(e.message)}}
+// ===== TEMA, DAFTAR, KELUARGA =====
+function tema(t){t=PALS[t]?t:'biru';document.documentElement.dataset.tema=t;PAL=PALS[t];store('tema',t);
+ const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='emas'?'#0a0906':'#070a12';
+ if(D&&['rep','set','dash'].includes(tab))render()}
+function ganti(){tema(document.documentElement.dataset.tema==='biru'?'emas':'biru')}
+function temaCard(){
+ const t=document.documentElement.dataset.tema;
+ const o=(k,n,g)=>`<button class="btn sm" style="display:flex;align-items:center;gap:10px;${t===k?'border-color:var(--pr)':''}" onclick="tema('${k}')"><span style="width:22px;height:22px;border-radius:7px;background:${g}"></span>${n}${t===k?' ✓':''}</button>`;
+ return `<div class="card"><b>Tampilan</b><div class="row" style="margin-top:10px">${o('biru','Hitam &amp; Biru','linear-gradient(135deg,#3b82f6,#06b6d4)')}${o('emas','Hitam &amp; Emas','linear-gradient(135deg,#f5b83d,#e8872b)')}</div></div>`}
+function keluargaCard(){
+ const k=D.keluarga||{nama:'',kode:''},adm=D.user.peran==='admin';
+ return `<div class="card"><b>Keluarga</b><div style="margin-top:6px">${esc(k.nama)}</div>`+(adm?
+  `<label>Nama keluarga</label><div class="row"><input id="kl-n" value="${esc(k.nama)}" maxlength="40"><button class="btn sm" style="flex:none;width:auto;padding:0 14px" onclick="klNama()">Simpan</button></div>
+  <label>Kode undangan (bagikan ke anggota keluarga Anda)</label><div class="row"><input id="kl-k" value="${esc(k.kode)}" readonly style="letter-spacing:3px;font-weight:700;text-align:center"><button class="btn sm" style="flex:none;width:auto;padding:0 14px" onclick="salin()">Salin</button></div>
+  <button class="btn sm" style="width:100%;margin-top:8px" onclick="klKode()">Buat kode baru</button>
+  <div class="mu" style="margin-top:6px">Anggota mendaftar lewat tab Daftar, pilih "Bergabung ke keluarga yang ada", lalu isi kode ini. Buat kode baru jika kode lama sudah tersebar.</div>`:'')+`</div>`}
+async function klNama(){if(await aksi('keluarga_ubah',{nama:$('#kl-n').value},'Nama keluarga diperbarui ✓')){$('#fam').textContent=D.user.keluarga;pengaturan()}}
+async function klKode(){if(!confirm('Buat kode baru? Kode lama tidak berlaku lagi.'))return;if(await aksi('kode_baru',{},'Kode baru dibuat ✓'))pengaturan()}
+function salin(){const k=$('#kl-k').value;(navigator.clipboard?navigator.clipboard.writeText(k):Promise.reject()).then(()=>toast('Kode disalin ✓')).catch(()=>{$('#kl-k').select();toast('Tekan lama untuk menyalin')})}
+function tabAuth(x){['in','up'].forEach(k=>{$('#f-'+k).style.display=k===x?'block':'none';$('#t-'+k).classList.toggle('on',k===x)});$('#le').textContent=''}
+function modeDaftar(){const g=$('#rg-mode').value==='gabung';$('#r-baru').style.display=g?'none':'block';$('#r-gabung').style.display=g?'block':'none'}
+function cekApi(){if(!API){const a=$('#api').value.trim();if(!/^https:\/\/script\.google\.com\//.test(a))throw new Error('Isi alamat server (URL /exec) dengan benar.');API=a}}
+async function doDaftar(){
+ const b=$('#rb');b.disabled=true;$('#le').textContent='Memproses…';
+ try{
+  cekApi();
+  if($('#rg-pin').value!==$('#rg-pin2').value)throw new Error('PIN dan ulangannya tidak sama.');
+  const r=await run('daftar',{nama:$('#rg-nama').value,username:$('#rg-user').value,pin:$('#rg-pin').value,mode:$('#rg-mode').value,keluarga:$('#rg-kel').value,kode:$('#rg-kode').value,kodeDaftar:$('#rg-kd').value});
+  store('api',API);T=r.token;store('tok',T);$('#rg-pin').value=$('#rg-pin2').value='';$('#le').textContent='';await load();toast('Selamat datang! Akun Anda sudah dibuat ✓')}
+ catch(e){toast(e.message);$('#le').textContent=e.message}b.disabled=false}
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&$('#login').style.display!=='none')doLogin()});
 let API=((window.APP_CONFIG&&window.APP_CONFIG.API_URL)||'').trim()||(()=>{try{return localStorage.getItem('api')||''}catch(e){return ''}})(),DP=null;
 function ping(){
  const s=$('#sv');if(!API){s.textContent='';return}
  s.textContent='Memeriksa server…';const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
- fetch(API,{signal:c.signal}).then(r=>r.json()).then(r=>{clearTimeout(t);s.innerHTML=r&&r.versi?'<span style="color:var(--in)">✓ Server siap (v'+esc(r.versi)+')</span>':'<span style="color:var(--out)">Respons server tidak dikenal.</span>'})
+ fetch(API,{signal:c.signal}).then(r=>r.json()).then(r=>{clearTimeout(t);if(r&&r.perluKode)$('#rg-kd-box').style.display='block';s.innerHTML=r&&r.versi?'<span style="color:var(--in)">✓ Server siap (v'+esc(r.versi)+')</span>':'<span style="color:var(--out)">Respons server tidak dikenal.</span>'})
   .catch(()=>{s.innerHTML='<span style="color:var(--out)">Server tidak dapat dihubungi. Periksa URL /exec, akses deployment "Anyone", dan koneksi internet.</span>'})}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DP=e;$('#inst').style.display=''});
 function pasang(){if(DP){DP.prompt();DP=null;$('#inst').style.display='none'}}
 window.onerror=(m,s,l)=>{const e=$('#le');if(e)e.textContent='Galat skrip: '+m+' (baris '+l+')'};
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+try{tema(localStorage.getItem('tema')||'biru')}catch(e){tema('biru')}
 if(!API)$('#api-box').style.display='block';
 ping();T=fetchTok();if(T&&API)load();
 </script></body></html>
