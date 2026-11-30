@@ -63,6 +63,7 @@ nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stro
 <label>PIN / Password</label><input id="p" type="password" autocomplete="current-password">
 <label style="display:flex;gap:8px;align-items:center"><input id="rm" type="checkbox" style="width:auto" checked> Ingat saya di perangkat ini</label>
 <button class="btn" id="bl" onclick="doLogin()">Masuk</button>
+<div style="text-align:center;margin-top:12px"><a href="#" style="color:var(--pr);font-size:13px;text-decoration:none" onclick="tabAuth('lupa');return false">Lupa PIN?</a></div>
 </div>
 <div id="f-up" style="display:none">
 <label>Nama Anda</label><input id="rg-nama" maxlength="40" autocomplete="name">
@@ -75,6 +76,12 @@ nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stro
 <button class="btn" id="rb" onclick="doDaftar()">Daftar &amp; masuk</button>
 <div class="note">Tanpa verifikasi email. Data Anda tersimpan di Google Sheet milik pengelola aplikasi ini dan hanya terbuka lewat login keluarga Anda; secara teknis pengelola dapat mengaksesnya. Catat PIN Anda: reset hanya bisa lewat admin keluarga atau pengelola.</div>
 </div>
+<div id="f-lupa" style="display:none">
+<b>Lupa PIN?</b><div class="mu" style="margin:6px 0 2px">Masukkan username Anda. Permintaan diteruskan ke admin keluarga Anda, yang akan memberi PIN sementara lewat WhatsApp atau pesan. Jika Anda admin keluarga, permintaan diteruskan ke admin pusat.</div>
+<label>Username</label><input id="lp-u" autocapitalize="none">
+<button class="btn" id="lp-b" onclick="doLupa()">Kirim permintaan</button>
+<div style="text-align:center;margin-top:12px"><a href="#" style="color:var(--pr);font-size:13px;text-decoration:none" onclick="tabAuth('in');return false">← Kembali ke halaman masuk</a></div>
+</div>
 <div id="le" style="color:var(--out);margin-top:10px;font-size:13px;word-break:break-word"></div><div id="sv" class="mu" style="margin-top:12px;word-break:break-word"></div>
 </div></div>
 <div id="app" style="display:none">
@@ -84,7 +91,7 @@ nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stro
 <nav><button data-t="dash" onclick="go('dash')"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Beranda</button><button data-t="add" onclick="go('add')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Tambah</button><button data-t="hist" onclick="go('hist')"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Riwayat</button><button data-t="rep" onclick="go('rep')"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Laporan</button><button data-t="more" onclick="go('more')"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Lainnya</button></nav></div>
 <div id="toast"></div>
 <script>
-let T=null,D=null,tab='dash',E=null,TE=null,CH=[],SUB=['bud','dom','tgt','set'];const PALS={biru:['#3b82f6','#22d3ee','#818cf8','#38bdf8','#6366f1','#14b8a6','#a78bfa','#60a5fa','#2dd4bf','#94a3b8','#0ea5e9','#c084fc'],emas:['#f5b83d','#e8872b','#fbbf24','#d4a017','#ef8354','#c9a227','#e9c46a','#f4a261','#e76f51','#a69d85','#b08968','#fcd34d']};let PAL=PALS.biru;
+let T=null,D=null,tab='dash',E=null,TE=null,CH=[],SUB=['bud','dom','tgt','set','pus'];const PALS={biru:['#3b82f6','#22d3ee','#818cf8','#38bdf8','#6366f1','#14b8a6','#a78bfa','#60a5fa','#2dd4bf','#94a3b8','#0ea5e9','#c084fc'],emas:['#f5b83d','#e8872b','#fbbf24','#d4a017','#ef8354','#c9a227','#e9c46a','#f4a261','#e76f51','#a69d85','#b08968','#fcd34d']};let PAL=PALS.biru;
 const cv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const $=s=>document.querySelector(s);
 const rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
@@ -115,8 +122,10 @@ async function load(){
  catch(e){toast(e.message)}}
 function go(t){E=null;TE=null;tab=t;render()}
 function render(){
+ if(D&&D.user&&D.user.wajib){wajib();return}
+ $('nav').style.display='flex';
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===(SUB.includes(tab)?'more':tab)));
- ({dash:dash,add:add,hist:hist,rep:rep,more:more,bud:bud,dom:dom,tgt:tgt,set:pengaturan})[tab]()}
+ ({dash:dash,add:add,hist:hist,rep:rep,more:more,bud:bud,dom:dom,tgt:tgt,set:pengaturan,pus:pusatPage})[tab]()}
 function dash(){
  const ym=today().slice(0,7),m=D.transaksi.filter(t=>t.tgl.startsWith(ym));
  const saldo=D.dompet.reduce((s,d)=>s+saldoD(d.nama),0);
@@ -241,7 +250,7 @@ function budWarn(){
  return w.length?`<div class="card"><b>⚠ Anggaran bulan ini</b>${w.map(a=>{const p=(g[a.kat]||0)/a.batas*100;return `<div class="mu" style="margin-top:6px;color:${p>=100?'var(--out)':'#e0a030'}">${esc(a.kat)}: ${Math.round(p)}% terpakai (${rp(g[a.kat]||0)} dari ${rp(a.batas)})</div>`}).join('')}</div>`:''}
 function more(){
  const m=(t,i,x)=>`<button class="btn sm" style="display:block;width:100%;text-align:left;margin-bottom:8px;padding:14px;font-size:15px" onclick="go('${t}')">${i} ${x}</button>`;
- $('#v').innerHTML=m('bud','🎯','Anggaran bulanan')+m('dom','👛','Dompet & transfer')+m('tgt','🐖','Target tabungan')+m('set','⚙️','Pengaturan')}
+ $('#v').innerHTML=m('bud','🎯','Anggaran bulanan')+m('dom','👛','Dompet & transfer')+m('tgt','🐖','Target tabungan')+m('set','⚙️','Pengaturan')+(D.user.pusat?m('pus','🛡️','Admin pusat'):'')}
 // --- Anggaran ---
 function bud(){
  const g=spent(),bm={};D.anggaran.forEach(a=>bm[a.kat]=a.batas);
@@ -281,14 +290,15 @@ async function pengaturan(){
  let h=back+temaCard()+keluargaCard()+`<div class="card"><b>Ganti PIN / password saya</b><label>PIN lama</label><input id="p0" type="password" autocomplete="current-password"><label>PIN baru (min. 6 karakter)</label><input id="p1" type="password" autocomplete="new-password"><label>Ulangi PIN baru</label><input id="p2" type="password" autocomplete="new-password"><button class="btn" onclick="gantiPin()">Simpan PIN</button></div>`;
  if(D.user.peran!=='admin'){$('#v').innerHTML=h+'<div class="mu">Pengaturan kategori, dompet, dan akun hanya untuk admin.</div>';return}
  $('#v').innerHTML=h;
- let ak=[];try{ak=await run('akun_list')}catch(e){toast(e.message)}
- h+=`<div class="card"><b>Kategori</b><div class="mu">Sub-kategori dipisah koma. Kategori yang sudah dipakai transaksi tidak bisa dihapus.</div>`+
+ let ak=[],lp=[];try{ak=await run('akun_list')}catch(e){toast(e.message)}
+ try{lp=await run('lupa_list')}catch(e){}
+ h+=lupaCard(lp)+`<div class="card"><b>Kategori</b><div class="mu">Sub-kategori dipisah koma. Kategori yang sudah dipakai transaksi tidak bisa dihapus.</div>`+
  D.kategori.map(k=>`<div class="item"><div style="flex:1"><b>${esc(k.nama)}</b> <span class="mu">(${k.jenis})</span><input data-k="${esc(k.nama)}" data-j="${k.jenis}" value="${esc(k.sub.join(', '))}" placeholder="Sub-kategori" onchange="katSub(this)" style="margin-top:4px"></div><button class="x" data-k="${esc(k.nama)}" onclick="katDel(this.dataset.k)">Hapus</button></div>`).join('')+
  `<label>Kategori baru</label><div class="row"><input id="kn" placeholder="Nama" maxlength="40"><select id="kj"><option value="keluar">Pengeluaran</option><option value="masuk">Pemasukan</option></select></div><input id="ks" placeholder="Sub-kategori (opsional, pisah koma)" style="margin-top:8px"><button class="btn sm" style="margin-top:8px;width:100%" onclick="katAdd()">Tambah kategori</button></div>`+
  `<div class="card"><b>Dompet</b><div class="mu">Isi saldo awal sesuai kondisi sebelum mencatat. Dompet yang sudah dipakai transaksi tidak bisa dihapus.</div>`+
  D.dompet.map(d=>`<div class="item"><div style="flex:1"><b>${esc(d.nama)}</b><input data-n="${esc(d.nama)}" inputmode="numeric" value="${d.awal?d.awal.toLocaleString('id-ID'):''}" placeholder="Saldo awal (Rp)" oninput="fm(this)" onchange="domAwal(this)" style="margin-top:4px"></div><button class="x" data-n="${esc(d.nama)}" onclick="domDel(this.dataset.n)">Hapus</button></div>`).join('')+
  `<label>Dompet baru</label><div class="row"><input id="dn" placeholder="Nama" maxlength="40"><input id="da" inputmode="numeric" placeholder="Saldo awal" oninput="fm(this)"></div><button class="btn sm" style="margin-top:8px;width:100%" onclick="domAdd()">Tambah dompet</button></div>`+
- `<div class="card"><b>Akun</b>`+ak.map(a=>`<div class="item"><div><b>${esc(a.nama)}</b> <span class="mu">@${esc(a.username)} · ${esc(a.peran)} · ${esc(a.status)}</span></div><button class="x" data-u="${esc(a.username)}" data-n="${esc(a.nama)}" data-p="${esc(a.peran)}" data-s="${esc(a.status)}" onclick="akPilih(this)">Pilih</button></div>`).join('')+
+ `<div class="card"><b>Akun</b>`+ak.map(a=>`<div class="item"><div><b>${esc(a.nama)}</b> <span class="mu">@${esc(a.username)} · ${esc(a.peran)} · ${esc(a.status)}</span></div><button class="x" data-u="${esc(a.username)}" data-n="${esc(a.nama)}" data-p="${esc(a.peran)}" data-s="${esc(a.status)}" onclick="akPilih(this)">Pilih</button>${a.peran==='user'?` <button class="x" style="color:var(--pr)" data-u="${esc(a.username)}" data-n="${esc(a.nama)}" onclick="resetPin(this.dataset.u,this.dataset.n)">Reset PIN</button>`:''}</div>`).join('')+
  `<label>Tambah akun baru, atau ubah akun yang dipilih</label><input id="au" placeholder="Username (huruf kecil/angka)"><input id="an" placeholder="Nama tampilan" style="margin-top:8px"><input id="ap" type="password" placeholder="PIN baru (kosongkan jika tidak diganti)" style="margin-top:8px"><div class="row" style="margin-top:8px"><select id="ar"><option value="user">Pengguna</option><option value="admin">Admin</option></select><select id="as"><option value="aktif">Aktif</option><option value="nonaktif">Nonaktif</option></select></div><button class="btn" onclick="akSave()">Simpan akun</button></div>`;
  if(tab==='set')$('#v').innerHTML=h}
 async function gantiPin(){
@@ -322,7 +332,7 @@ function keluargaCard(){
 async function klNama(){if(await aksi('keluarga_ubah',{nama:$('#kl-n').value},'Nama keluarga diperbarui ✓')){$('#fam').textContent=D.user.keluarga;pengaturan()}}
 async function klKode(){if(!confirm('Buat kode baru? Kode lama tidak berlaku lagi.'))return;if(await aksi('kode_baru',{},'Kode baru dibuat ✓'))pengaturan()}
 function salin(){const k=$('#kl-k').value;(navigator.clipboard?navigator.clipboard.writeText(k):Promise.reject()).then(()=>toast('Kode disalin ✓')).catch(()=>{$('#kl-k').select();toast('Tekan lama untuk menyalin')})}
-function tabAuth(x){['in','up'].forEach(k=>{$('#f-'+k).style.display=k===x?'block':'none';$('#t-'+k).classList.toggle('on',k===x)});$('#le').textContent=''}
+function tabAuth(x){['in','up','lupa'].forEach(k=>{$('#f-'+k).style.display=k===x?'block':'none';const t=$('#t-'+k);if(t)t.classList.toggle('on',k===x)});$('#le').textContent='';$('#le').style.color='var(--out)'}
 function modeDaftar(){const g=$('#rg-mode').value==='gabung';$('#r-baru').style.display=g?'none':'block';$('#r-gabung').style.display=g?'block':'none'}
 function cekApi(){if(!API){const a=$('#api').value.trim();if(!/^https:\/\/script\.google\.com\//.test(a))throw new Error('Isi alamat server (URL /exec) dengan benar.');API=a}}
 async function doDaftar(){
@@ -333,6 +343,50 @@ async function doDaftar(){
   const r=await run('daftar',{nama:$('#rg-nama').value,username:$('#rg-user').value,pin:$('#rg-pin').value,mode:$('#rg-mode').value,keluarga:$('#rg-kel').value,kode:$('#rg-kode').value,kodeDaftar:$('#rg-kd').value});
   store('api',API);T=r.token;store('tok',T);$('#rg-pin').value=$('#rg-pin2').value='';$('#le').textContent='';await load();toast('Selamat datang! Akun Anda sudah dibuat ✓')}
  catch(e){toast(e.message);$('#le').textContent=e.message}b.disabled=false}
+// ===== LUPA PIN & ADMIN PUSAT =====
+async function doLupa(){
+ const b=$('#lp-b');b.disabled=true;$('#le').style.color='var(--out)';$('#le').textContent='Memproses…';
+ try{cekApi();const r=await run('lupa',{username:$('#lp-u').value});$('#le').style.color='var(--in)';$('#le').textContent=r.pesan;
+  const wa=String((window.APP_CONFIG||{}).WA_PENGELOLA||'').replace(/\D/g,'');
+  if(wa){const a=document.createElement('a');a.href='https://wa.me/'+wa+'?text='+encodeURIComponent('Halo, saya lupa PIN aplikasi Keuangan Keluarga. Username saya: '+$('#lp-u').value.trim());a.target='_blank';a.rel='noopener';a.textContent='Hubungi pengelola lewat WhatsApp (untuk admin keluarga)';a.style.cssText='display:block;margin-top:10px;color:var(--pr)';$('#le').appendChild(a)}}
+ catch(e){$('#le').textContent=e.message}b.disabled=false}
+function wajib(){
+ $('nav').style.display='none';
+ $('#v').innerHTML=`<div class="card"><b>Ganti PIN sementara</b><div class="mu" style="margin-top:4px">Anda masuk dengan PIN sementara. Buat PIN baru sebelum melanjutkan.</div>
+ <label>PIN sementara</label><input id="w0" type="password" autocomplete="current-password"><label>PIN baru (min. 6 karakter)</label><input id="w1" type="password" autocomplete="new-password"><label>Ulangi PIN baru</label><input id="w2" type="password" autocomplete="new-password">
+ <button class="btn" onclick="doWajib()">Simpan &amp; lanjutkan</button></div>`}
+async function doWajib(){
+ if($('#w1').value!==$('#w2').value){toast('PIN baru dan ulangannya tidak sama.');return}
+ try{await run('ganti_pin',{lama:$('#w0').value,baru:$('#w1').value});D=await run('data');tab='dash';toast('PIN berhasil diganti ✓');render()}catch(e){toast(e.message)}}
+function showPin(nama,un,pin){
+ const msg=`Halo ${nama}, PIN sementara Anda untuk aplikasi Keuangan Keluarga: ${pin}\nUsername: ${un}\nSilakan masuk lalu segera ganti PIN Anda.`;
+ const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:#000c;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px';
+ o.innerHTML=`<div class="card" style="max-width:380px;width:100%;margin:0"><b>PIN sementara untuk ${esc(nama)}</b>
+ <div style="font-size:30px;font-weight:800;letter-spacing:4px;text-align:center;margin:14px 0;color:var(--pr)">${esc(pin)}</div>
+ <div class="mu">Hanya tampil sekali. Kirim ke yang bersangkutan lewat WhatsApp atau pesan; ia wajib menggantinya saat pertama masuk.</div>
+ <a class="btn" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Kirim lewat WhatsApp</a>
+ <button class="btn sm" style="width:100%;margin-top:8px" id="cp">Salin pesan</button><button class="btn sm" style="width:100%;margin-top:8px" id="tt">Tutup</button></div>`;
+ document.body.appendChild(o);o.querySelector('#tt').onclick=()=>o.remove();
+ o.querySelector('#cp').onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(msg):Promise.reject()).then(()=>toast('Pesan disalin ✓')).catch(()=>toast('Salin manual dari layar'))}}
+async function resetPin(un,nama){
+ if(!confirm('Buat PIN sementara untuk '+nama+'? PIN lamanya tidak berlaku lagi.'))return;
+ try{const r=await run('reset_pin',{username:un});showPin(r.nama,r.username,r.pin);if(!r.aktif)toast('Catatan: akun ini berstatus nonaktif.');render()}catch(e){toast(e.message)}}
+function lupaCard(l){
+ if(!l.length)return '';
+ return `<div class="card"><b>🔔 Permintaan lupa PIN</b>`+l.map(q=>`<div class="item"><div><b>${esc(q.nama)}</b><div class="mu">@${esc(q.username)} · ${esc(q.waktu)}</div></div><button class="btn sm" style="width:auto;padding:8px 12px" data-u="${esc(q.username)}" data-n="${esc(q.nama)}" onclick="resetPin(this.dataset.u,this.dataset.n)">Reset PIN</button></div>`).join('')+`</div>`}
+async function pusatPage(){
+ $('#v').innerHTML=back+'<div class="mu">Memuat…</div>';
+ let r;try{r=await run('pusat_ringkas')}catch(e){toast(e.message);return}
+ if(tab!=='pus')return;
+ const st=(a,b)=>`<div class="card"><div class="mu">${a}</div><b style="font-size:20px">${b}</b></div>`;
+ $('#v').innerHTML=back+`<div class="row">${st('Keluarga',r.total.keluarga)}${st('Akun',r.total.akun)}</div><div class="row">${st('Akun aktif',r.total.aktif)}${st('Transaksi',r.total.trx)}</div>`+lupaCard(r.permintaan)+
+  `<div class="card"><b>Daftar keluarga</b><div class="mu">Hanya akun dan jumlah transaksi yang ditampilkan, bukan isi data keuangan.</div>`+
+  r.keluarga.map(k=>`<details style="margin-top:12px"><summary style="cursor:pointer"><b>${esc(k.nama)}</b> <span class="mu">· ${k.anggota.length} akun · ${k.trx} transaksi</span></summary>`+
+   k.anggota.map(a=>`<div class="item"><div style="min-width:0"><b>${esc(a.nama)}</b><div class="mu">@${esc(a.username)} · ${esc(a.peran)} · ${esc(a.status)}</div></div><div style="text-align:right"><button class="x" style="color:var(--pr)" data-u="${esc(a.username)}" data-n="${esc(a.nama)}" onclick="resetPin(this.dataset.u,this.dataset.n)">Reset PIN</button><br><button class="x" data-u="${esc(a.username)}" data-s="${esc(a.status)}" onclick="pusatAkun(this.dataset.u,this.dataset.s)">${a.status==='aktif'?'Nonaktifkan':'Aktifkan'}</button></div></div>`).join('')+`</details>`).join('')+`</div>`}
+async function pusatAkun(un,st){
+ const baru=st==='aktif'?'nonaktif':'aktif';
+ if(!confirm((baru==='nonaktif'?'Nonaktifkan':'Aktifkan')+' akun @'+un+'?'))return;
+ try{await run('pusat_akun',{username:un,status:baru});toast('Diperbarui ✓');pusatPage()}catch(e){toast(e.message)}}
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&$('#login').style.display!=='none')doLogin()});
 let API=((window.APP_CONFIG&&window.APP_CONFIG.API_URL)||'').trim()||(()=>{try{return localStorage.getItem('api')||''}catch(e){return ''}})(),DP=null;
 function ping(){
