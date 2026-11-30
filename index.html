@@ -57,7 +57,7 @@ nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stro
 <div class="hbig"><div class="logo">Rp</div><h2 style="margin:0">Keuangan Keluarga</h2><div class="mu">Catat, pantau, dan rencanakan keuangan keluarga</div></div>
 <div class="card">
 <div class="seg"><button id="t-in" class="on" onclick="tabAuth('in')">Masuk</button><button id="t-up" onclick="tabAuth('up')">Daftar</button></div>
-<div id="api-box" style="display:none"><label>Alamat server (URL Apps Script berakhiran /exec)</label><input id="api" placeholder="https://script.google.com/macros/s/…/exec" onchange="API=this.value.trim();ping()"></div>
+<div id="api-box" style="display:none"><label>Alamat server (URL Apps Script berakhiran /exec)</label><input id="api" placeholder="https://script.google.com/macros/s/AKfycbw5FjchTypJ4FsJn6mnkse2FONwgBqEMPsEw6TXA0X9cGkUe4LXj_VDKxI13tQPvSAg/exec" onchange="API=this.value.trim();ping()"></div>
 <div id="f-in">
 <label>Username</label><input id="u" autocomplete="username" autocapitalize="none">
 <label>PIN / Password</label><input id="p" type="password" autocomplete="current-password">
@@ -348,7 +348,7 @@ async function doLupa(){
  const b=$('#lp-b');b.disabled=true;$('#le').style.color='var(--out)';$('#le').textContent='Memproses…';
  try{cekApi();const r=await run('lupa',{username:$('#lp-u').value});$('#le').style.color='var(--in)';$('#le').textContent=r.pesan;
   const wa=String((window.APP_CONFIG||{}).WA_PENGELOLA||'').replace(/\D/g,'');
-  if(wa){const a=document.createElement('a');a.href='https://wa.me/'+wa+'?text='+encodeURIComponent('Halo, saya lupa PIN aplikasi Keuangan Keluarga. Username saya: '+$('#lp-u').value.trim());a.target='_blank';a.rel='noopener';a.textContent='Hubungi pengelola lewat WhatsApp (untuk admin keluarga)';a.style.cssText='display:block;margin-top:10px;color:var(--pr)';$('#le').appendChild(a)}}
+  if(wa){const a=document.createElement('a');a.href='https://wa.me/6285156678874'+wa+'?text='+encodeURIComponent('Halo, saya lupa PIN aplikasi Keuangan Keluarga. Username saya: '+$('#lp-u').value.trim());a.target='_blank';a.rel='noopener';a.textContent='Hubungi pengelola lewat WhatsApp (untuk admin keluarga)';a.style.cssText='display:block;margin-top:10px;color:var(--pr)';$('#le').appendChild(a)}}
  catch(e){$('#le').textContent=e.message}b.disabled=false}
 function wajib(){
  $('nav').style.display='none';
