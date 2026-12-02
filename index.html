@@ -67,6 +67,14 @@ nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stro
 nav button.fab{flex:none;width:56px;height:56px;border-radius:50%;margin:-22px 6px 0;padding:0;justify-content:center;align-items:center;background:linear-gradient(135deg,var(--pr),var(--pr2));color:var(--onpr);box-shadow:0 8px 22px var(--glow)}
 nav button.fab svg{width:26px;height:26px}
 nav button.fab.on{outline:3px solid var(--bg)}
+
+.ring{width:86px;height:86px;border-radius:50%;background:conic-gradient(var(--pr) calc(var(--p)*1%),var(--bd) 0);display:grid;place-items:center;flex:none}
+.ring>div{width:68px;height:68px;border-radius:50%;background:var(--card);display:grid;place-items:center;text-align:center;line-height:1.1}
+.ring b{font-size:26px;display:block}.ring small{display:block;color:var(--mu);font-size:11px}
+.saran{margin-top:12px;padding:12px;border-radius:14px;background:var(--bg2);border:1px solid var(--pr)}
+.pb{height:6px;border-radius:4px;background:var(--bd);margin-top:4px}.pb i{display:block;height:100%;border-radius:4px}
+details summary{cursor:pointer;color:var(--pr);font-size:13px;margin-top:12px}
+.tm{display:flex;gap:8px;padding:7px 0;font-size:14px}.tm span:first-child{flex:none}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -202,13 +210,13 @@ function rangeData(){const a=$('#r1').value,b=$('#r2').value;return D.transaksi.
 function sumRows(a){const g={};a.forEach(t=>{const k=t.jenis+'|'+t.kat;g[k]=(g[k]||0)+t.nom});return Object.keys(g).sort().map(k=>{const p=k.split('|');return [p[1],p[0],g[k]]})}
 function rep(){
  const m=today().slice(0,7);
- $('#v').innerHTML=`<div class="card"><div class="row"><div><label>Dari</label><input id="r1" type="date" value="${m}-01" onchange="rl()"></div><div><label>Sampai</label><input id="r2" type="date" value="${today()}" onchange="rl()"></div></div>
+ $('#v').innerHTML=`<div id="rapor"></div><div class="card"><div class="row"><div><label>Dari</label><input id="r1" type="date" value="${m}-01" onchange="rl()"></div><div><label>Sampai</label><input id="r2" type="date" value="${today()}" onchange="rl()"></div></div>
  <div class="row" style="margin-top:10px"><button class="btn sm" onclick="pr('m')">Bulan ini</button><button class="btn sm" onclick="pr('3')">3 bulan</button><button class="btn sm" onclick="pr('y')">Tahun ini</button></div></div>
  <div id="rs"></div>
  <div class="card"><b>Pengeluaran per kategori</b><canvas id="c1"></canvas></div>
  <div class="card"><b>Pemasukan vs pengeluaran per bulan</b><canvas id="c2"></canvas></div>
  <div class="card"><b>Tren saldo</b><canvas id="c3"></canvas></div>
- <div class="card"><b>Unduh laporan (sesuai periode di atas)</b><div class="row"><button class="btn" onclick="exPdf()">PDF</button><button class="btn" onclick="exXlsx()">Excel</button><button class="btn" onclick="exCsv()">CSV</button></div></div>`;rl()}
+ <div class="card"><b>Unduh laporan (sesuai periode di atas)</b><div class="row"><button class="btn" onclick="exPdf()">PDF</button><button class="btn" onclick="exXlsx()">Excel</button><button class="btn" onclick="exCsv()">CSV</button></div></div>`;raporUI();rl()}
 function pr(k){
  const d=new Date(),t=today();let s;
  if(k==='m')s=t.slice(0,7)+'-01';else if(k==='y')s=t.slice(0,4)+'-01-01';
@@ -497,6 +505,90 @@ async function wSimpan(){
  const p={nama,awal:num($('#wa').value),jenis:WF.jenis,penyedia:WF.jenis==='tunai'?'tunai':(WF.jenis==='lain'?'':WF.penyedia),warna:WF.warna};
  if(WF.lama)p.lama=WF.lama;else p.baru=true;
  if(await aksi('dompet_simpan',p,'Dompet disimpan ✓')){WS=nama;WE=null;WF=null;go('wd')}}
+// ===== RAPOR BULANAN & SARAN OTOMATIS =====
+const BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const bulanNama=ym=>BLN[+ym.slice(5,7)-1]+' '+ym.slice(0,4);
+const geserBln=(ym,d)=>{const n=+ym.slice(0,4)*12+(+ym.slice(5,7)-1)+d;return Math.floor(n/12)+'-'+String(n%12+1).padStart(2,'0')};
+const GRUP={'Kebutuhan pokok':'kebutuhan','Rumah':'kebutuhan','Transportasi':'kebutuhan','Anak':'kebutuhan','Kesehatan keluarga':'kebutuhan','Zakat, infak, sedekah':'kebutuhan','Hiburan & liburan':'keinginan','Lain-lain':'keinginan','Cicilan & hutang':'cicilan','Tabungan & investasi':'tabungan'};
+function grup(t){
+ if(/cicil|kpr/i.test(t.sub||''))return 'cicilan';
+ if(GRUP[t.kat])return GRUP[t.kat];
+ const n=String(t.kat).toLowerCase();
+ if(/tabung|invest|darurat|deposito|reksa|saham|emas/.test(n))return 'tabungan';
+ if(/cicil|hutang|kpr|kredit|pinjam|paylater/.test(n))return 'cicilan';
+ if(/hibur|libur|wisata|game|hobi|nongkrong|fashion|kopi|langganan/.test(n))return 'keinginan';
+ return 'kebutuhan'}
+const sTab=r=>r>=.2?100:r>=.1?60+(r-.1)/.1*40:r>=0?20+r/.1*40:Math.max(0,20+r*100);
+const sCic=r=>r<=.15?100:r<=.3?100-(r-.15)/.15*40:r<=.4?60-(r-.3)/.1*30:Math.max(0,30-(r-.4)*100);
+const sDar=m=>m>=6?100:m>=3?70+(m-3)/3*30:m>=1?30+(m-1)/2*40:Math.max(0,m*30);
+const pct=x=>Math.round(x*100)+'%';
+function rapor(ym){
+ const tx=D.transaksi.filter(t=>t.tgl.startsWith(ym)&&!isTf(t)),inc=sum(tx,'masuk'),ex=tx.filter(t=>t.jenis==='keluar');
+ if(tx.length<10||inc<=0)return {ok:false,n:tx.length,inc:inc>0};
+ const tot=ex.reduce((s,t)=>s+t.nom,0),by={},sp={},gk={};
+ ex.forEach(t=>{const g=grup(t);by[g]=(by[g]||0)+t.nom;sp[t.kat]=(sp[t.kat]||0)+t.nom;(gk[g]=gk[g]||{})[t.kat]=((gk[g]||{})[t.kat]||0)+t.nom});
+ const tab=by.tabungan||0,cic=by.cicilan||0,keb=by.kebutuhan||0,kei=by.keinginan||0,konsum=tot-tab,rate=(inc-konsum)/inc;
+ const top=g=>Object.entries(gk[g]||{}).sort((a,b)=>b[1]-a[1])[0];
+ const ang=D.anggaran.filter(a=>a.batas>0).map(a=>({kat:a.kat,batas:a.batas,u:sp[a.kat]||0,r:(sp[a.kat]||0)/a.batas}));
+ const sAng=ang.length?ang.reduce((s,a)=>s+(a.r<=1?100:a.r<=1.2?60:20),0)/ang.length:null;
+ const pk=(keb+cic)/inc,pw=kei/inc,s532=Math.max(0,100-(Math.max(0,pk-.5)+Math.max(0,pw-.3))*200);
+ const saldo=D.dompet.reduce((s,d)=>s+d.awal,0)+D.transaksi.filter(t=>t.tgl<=ym+'-31').reduce((s,t)=>s+dlt(t),0);
+ const ms=[ym,geserBln(ym,-1),geserBln(ym,-2)].map(m=>D.transaksi.filter(t=>t.tgl.startsWith(m)&&t.jenis==='keluar').reduce((s,t)=>s+t.nom,0)).filter(x=>x>0);
+ const avg=ms.length?ms.reduce((s,x)=>s+x,0)/ms.length:0,bln=avg>0?saldo/avg:(saldo>0?99:0);
+ const hari=new Set(tx.map(t=>t.tgl)).size,sd=today().startsWith(ym)?+today().slice(8):new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate();
+ const parts=[{k:'tab',n:'Tabungan',s:sTab(rate),w:30},{k:'ang',n:'Anggaran',s:sAng,w:20},{k:'cic',n:'Cicilan',s:cic?sCic(cic/inc):100,w:15},{k:'pol',n:'Pola 50/30/20',s:s532,w:15},{k:'dar',n:'Dana darurat',s:sDar(bln),w:10},{k:'kon',n:'Konsistensi',s:Math.min(100,hari/sd/.5*100),w:10}].filter(p=>p.s!==null);
+ const skor=Math.round(parts.reduce((s,p)=>s+p.s*p.w,0)/parts.reduce((s,p)=>s+p.w,0));
+ const grade=skor>=85?'A':skor>=70?'B':skor>=55?'C':'D',label={A:'Sangat sehat',B:'Sehat',C:'Cukup, perlu perhatian',D:'Perlu perbaikan'}[grade];
+ // temuan
+ const f=[],add=(i,t)=>f.push({i,t,o:{'❌':0,'⚠️':1,'ℹ️':2,'✅':3}[i]});
+ if(rate<0)add('❌',`Pengeluaran melebihi pemasukan sebesar ${rp(-rate*inc)}.`);
+ else if(rate>=.2)add('✅',`Menyisihkan ${pct(rate)} dari pemasukan (acuan ≥20%).`);
+ else add(rate>=.1?'ℹ️':'⚠️',`Hanya ${pct(rate)} pemasukan yang tersisa atau ditabung. Acuan 20% ≈ ${rp(.2*inc)} (kurang ${rp(.2*inc-rate*inc)}).`);
+ if(!ang.length)add('ℹ️','Belum ada anggaran bulanan. Buat di Lainnya → Anggaran agar pengeluaran lebih terkendali.');
+ else{const lw=ang.filter(a=>a.r>1).sort((a,b)=>b.r-a.r);
+  if(lw.length)add(lw[0].r>1.2?'❌':'⚠️',`Anggaran terlewat: ${lw.slice(0,3).map(a=>`${a.kat} ${pct(a.r)} (${rp(a.u)} dari ${rp(a.batas)})`).join(', ')}.`);
+  else add('✅',`Semua ${ang.length} anggaran masih dalam batas.`)}
+ if(!cic)add('✅','Tidak ada cicilan bulan ini.');
+ else add(cic/inc>.3?'❌':cic/inc<=.15?'✅':'ℹ️',`Cicilan ${pct(cic/inc)} dari pemasukan (${rp(cic)}). Batas sehat sekitar 30%.`);
+ add(pk>.5||pw>.3?'⚠️':'✅',`Kebutuhan+cicilan ${pct(pk)} · Keinginan ${pct(pw)} · Tabungan/sisa ${pct(rate)} (acuan 50/30/20).`);
+ add(bln>=3?'✅':bln>=1?'⚠️':'❌',bln>=90?'Belum ada pengeluaran untuk dijadikan acuan dana darurat.':`Saldo setara ${bln.toFixed(1).replace('.',',')} bulan pengeluaran (acuan dana darurat 3–6 bulan).`);
+ const pm=geserBln(ym,-1),pex=D.transaksi.filter(t=>t.tgl.startsWith(pm)&&t.jenis==='keluar'),psp={};pex.forEach(t=>psp[t.kat]=(psp[t.kat]||0)+t.nom);
+ const ptot=pex.reduce((s,t)=>s+t.nom,0);let naik=null;
+ Object.keys(sp).forEach(k=>{const a=sp[k],b=psp[k]||0;if(b>0&&a-b>=50000&&a/b>=1.2&&grup({kat:k,sub:''})!=='tabungan'&&(!naik||a-b>naik.d))naik={k,d:a-b,p:a/b-1}});
+ if(naik)add('⚠️',`Pengeluaran ${naik.k} naik ${pct(naik.p)} (+${rp(naik.d)}) dibanding bulan lalu.`);
+ else if(ptot>0&&tot<=ptot*.9)add('✅',`Total pengeluaran turun ${pct(1-tot/ptot)} dibanding bulan lalu.`);
+ add(hari/sd>=.5?'✅':hari/sd<.25?'⚠️':'ℹ️',`Mencatat pada ${hari} dari ${sd} hari${hari/sd<.25?'. Catat lebih rutin agar rapor lebih akurat.':'.'}`);
+ f.sort((a,b)=>a.o-b.o);let tm=f.slice(0,5);
+ if(!tm.some(x=>x.o===3)){const g=f.find(x=>x.o===3);if(g)tm[4]=g}
+ // saran prioritas
+ const gap=parts.map(p=>({p,g:p.w*(100-p.s)})).sort((a,b)=>b.g-a.g)[0];let saran;
+ if(gap.g<600)saran=`Keuanganmu sudah sehat. Pertahankan pola ini, dan pertimbangkan menaikkan porsi tabungan/investasi dari ${pct(Math.max(0,rate))} pemasukan.`;
+ else saran={
+  tab:()=>rate<0?`Pengeluaran lebih besar dari pemasukan. Tinjau pos terbesar${top('keinginan')?` (mis. ${top('keinginan')[0]})`:''} dan tunda pembelian yang belum perlu sampai pemasukan menutupi pengeluaran.`:`Sisihkan sekitar ${rp(Math.round(.2*inc/1000)*1000)} (20% pemasukan) di awal bulan ke dompet atau target tabungan, baru sisanya dipakai belanja.`,
+  ang:()=>{const w=ang.slice().sort((a,b)=>b.r-a.r)[0];return `Tahan pengeluaran ${w.kat}: sudah ${pct(w.r)} dari batas ${rp(w.batas)}. Cobalah membatasinya per pekan agar bulan depan tidak terlewat.`},
+  cic:()=>`Cicilan ${pct(cic/inc)} dari pemasukan. Hindari menambah cicilan baru, dan bila ada dana lebih, lunasi cicilan dengan bunga terbesar lebih dulu.`,
+  pol:()=>pk>.5?`Kebutuhan+cicilan ${pct(pk)} (acuan ≤50%). Tinjau pos terbesar: ${(top('kebutuhan')||top('cicilan')||['-'])[0]}.`:`Keinginan ${pct(pw)} (acuan ≤30%). Kurangi ${(top('keinginan')||['-'])[0]} bulan depan.`,
+  dar:()=>`Kumpulkan dana darurat minimal 3× pengeluaran bulanan (≈ ${rp(avg*3)}). Sisihkan ${rp(Math.max(50000,Math.round(inc*.1/10000)*10000))} per bulan ke target tabungan "Dana darurat".`,
+  kon:()=>'Biasakan mencatat tiap hari (cukup 1 menit di malam hari) supaya rapor dan sarannya makin akurat.'}[gap.p.k]();
+ return {ok:true,skor,grade,label,parts,tm,saran,n:tx.length}}
+let RM=null;
+function raporGeser(d){const now=today().slice(0,7),first=D.transaksi.length?D.transaksi.reduce((m,t)=>t.tgl<m?t.tgl:m,'9999-99').slice(0,7):now,n=geserBln(RM||now,d);
+ if(n>now||n<(first>now?now:first))return;RM=n;raporUI()}
+function raporUI(){
+ const box=$('#rapor');if(!box)return;
+ const now=today().slice(0,7);if(!RM)RM=now;
+ const first=D.transaksi.length?D.transaksi.reduce((m,t)=>t.tgl<m?t.tgl:m,'9999-99').slice(0,7):now,lo=first>now?now:first;
+ const r=rapor(RM),pv=rapor(geserBln(RM,-1));
+ const nav=`<div class="item" style="padding:0 0 10px;border:0;align-items:center"><b>Rapor keuangan</b><div style="display:flex;align-items:center;gap:8px"><button class="x" style="color:${RM>lo?'var(--pr)':'var(--bd)'};font-size:22px" onclick="raporGeser(-1)" aria-label="Bulan sebelumnya">‹</button><span style="font-size:13px;min-width:104px;text-align:center">${bulanNama(RM)}</span><button class="x" style="color:${RM<now?'var(--pr)':'var(--bd)'};font-size:22px" onclick="raporGeser(1)" aria-label="Bulan berikutnya">›</button></div></div>`;
+ const info=`<details><summary>Cara penilaian</summary><div class="mu" style="margin-top:8px;line-height:1.6">Skor 0–100 dari: <b>Tabungan</b> 30% (acuan sisa/tabungan ≥20% pemasukan), <b>Anggaran</b> 20% (jika Anda membuatnya), <b>Cicilan</b> 15% (sehat ≤30% pemasukan), <b>Pola 50/30/20</b> 15% (kebutuhan+cicilan ≤50%, keinginan ≤30%), <b>Dana darurat</b> 10% (saldo setara 3–6 bulan pengeluaran), <b>Konsistensi</b> 10% (mencatat di ≥50% hari). Kategori dikelompokkan otomatis: Hiburan &amp; Lain-lain = keinginan, Tabungan &amp; investasi = tabungan, Cicilan &amp; sub-kategori cicilan/KPR = cicilan, selainnya = kebutuhan. Rapor muncul bila ada minimal 10 transaksi dan 1 pemasukan dalam bulan itu.</div></details>
+ <div class="note">Rapor ini saran umum berdasarkan data yang Anda catat, bukan nasihat keuangan profesional.</div>`;
+ if(!r.ok){box.innerHTML=`<div class="card">${nav}<div style="padding:12px;border-radius:14px;background:var(--bg2)"><b>Catatan ${BLN[+RM.slice(5,7)-1]} belum cukup</b><div class="mu" style="margin-top:4px">Butuh minimal 10 transaksi dan satu pemasukan untuk menghitung rapor. Saat ini: ${r.n}/10 transaksi, pemasukan ${r.inc?'sudah ada':'belum ada'}.</div></div>${info}</div>`;return}
+ const dl=pv.ok?(r.skor>pv.skor?`▲ Naik ${r.skor-pv.skor} poin dari ${BLN[+geserBln(RM,-1).slice(5,7)-1]} (${pv.skor})`:r.skor<pv.skor?`▼ Turun ${pv.skor-r.skor} poin dari ${BLN[+geserBln(RM,-1).slice(5,7)-1]} (${pv.skor})`:`Sama dengan bulan lalu (${pv.skor})`):'Belum ada pembanding bulan lalu';
+ box.innerHTML=`<div class="card">${nav}
+ <div style="display:flex;gap:16px;align-items:center"><div class="ring" style="--p:${r.skor}"><div><span><b>${r.grade}</b><small>${r.skor}/100</small></span></div></div><div><div style="font-weight:700;font-size:17px">${r.label}</div><div class="mu" style="margin-top:2px">${dl}</div></div></div>
+ <div style="margin-top:14px">${r.parts.map(p=>`<div style="margin-top:8px"><div class="item" style="padding:0;border:0;font-size:12px"><span>${p.n}</span><span class="mu">${Math.round(p.s)}</span></div><div class="pb"><i style="width:${Math.round(p.s)}%;background:${p.s<50?'var(--out)':p.s<75?'var(--warn)':'linear-gradient(90deg,var(--pr),var(--pr2))'}"></i></div></div>`).join('')}</div>
+ <div style="margin-top:14px"><b>Temuan</b>${r.tm.map(x=>`<div class="tm"><span>${x.i}</span><span>${esc(x.t)}</span></div>`).join('')}</div>
+ <div class="saran"><b>💡 Saran prioritas</b><div style="margin-top:4px">${esc(r.saran)}</div></div>${info}</div>`}
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&$('#login').style.display!=='none')doLogin()});
 let API=((window.APP_CONFIG&&window.APP_CONFIG.API_URL)||'').trim()||(()=>{try{return localStorage.getItem('api')||''}catch(e){return ''}})(),DP=null;
 function ping(){
